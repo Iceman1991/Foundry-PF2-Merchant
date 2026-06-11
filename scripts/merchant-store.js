@@ -523,7 +523,10 @@ export async function setMerchantCharacterDiscounts(actor, discounts) {
       clean[k] = Math.max(-1, Math.min(1, n));
     }
   }
-  return actor.update({ [`flags.${MODULE_ID}.characterDiscounts`]: clean });
+  // Force-replace the whole map (the `==` prefix) instead of the default
+  // recursive merge — otherwise removed characters linger in the flag because
+  // a smaller object merges into the existing one rather than replacing it.
+  return actor.update({ [`flags.${MODULE_ID}.==characterDiscounts`]: clean });
 }
 
 /** Effective sell rate for a specific buyer — the merchant pays more if it
