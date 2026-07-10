@@ -67,6 +67,7 @@ class ItemDetailsModal {
     this.item = item;
     this.onBuy = options.onBuy ?? null;
     this.canBuy = options.canBuy ?? false;
+    this.viewer = options.viewer ?? null; // for per-character discount pricing
     this.root = null;
     this._enriched = "";
     this._traitPopover = null;
@@ -185,7 +186,7 @@ class ItemDetailsModal {
     const rarity = item.system?.traits?.rarity ?? "common";
     const lvl = Number(item.system?.level?.value ?? 0);
     const cat = item.type;
-    const cp = effectiveItemPriceCp(item);
+    const cp = effectiveItemPriceCp(item, this.viewer);
     const qty = Number(item.system?.quantity ?? 1);
 
     const traits = (item.system?.traits?.value ?? []).filter(x => typeof x === "string");

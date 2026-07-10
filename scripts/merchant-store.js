@@ -523,10 +523,15 @@ export async function setMerchantCharacterDiscounts(actor, discounts) {
       clean[k] = Math.max(-1, Math.min(1, n));
     }
   }
-  // Force-replace the whole map (the `==` prefix) instead of the default
-  // recursive merge — otherwise removed characters linger in the flag because
-  // a smaller object merges into the existing one rather than replacing it.
-  return actor.update({ [`flags.${MODULE_ID}.==characterDiscounts`]: clean });
+  // Replace the whole map instead of the default recursive merge — otherwise
+  // removed characters linger and "set to 0%" values fail to clear, because a
+  // smaller object merges into the existing one rather than replacing it.
+  // Delete-then-set is reliable across Foundry v13/v14; the older `==` force-
+  // replace prefix is deprecated (removed in v16) and not honored everywhere.
+  await actor.update({ [`flags.${MODULE_ID}.-=characterDiscounts`]: null });
+  if (Object.keys(clean).length > 0) {
+    await actor.update({ [`flags.${MODULE_ID}.characterDiscounts`]: clean });
+  }
 }
 
 /** Effective sell rate for a specific buyer — the merchant pays more if it

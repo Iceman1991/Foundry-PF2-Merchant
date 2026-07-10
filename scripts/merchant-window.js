@@ -908,7 +908,7 @@ export class MerchantWindow {
     }
     this.cart.reconcile(this.actor);
     const n = this.cart.size();
-    const total = this.cart.totalCp(this.actor);
+    const total = this.cart.totalCp(this.actor, this.viewer);
     this.refs.cartBtn.hidden = false;
     if (n === 0) {
       this.refs.cartBtn.classList.remove("has-items");
@@ -1170,6 +1170,7 @@ export class MerchantWindow {
       .filter(Boolean);
     if (items.length < 2) return;
     openCompareModal(items, {
+      viewer: this.viewer,
       onRemove: (id) => {
         this.compareSet.delete(id);
         this._refreshCompareBar();
@@ -1207,7 +1208,7 @@ export class MerchantWindow {
       return;
     }
     const baseCp = priceToCopper(item.system?.price);
-    const rate = getMerchantSellRate(this.actor);
+    const rate = effectiveSellRate(this.actor, this.viewer);
     const unitCp = Math.floor(baseCp * rate);
     if (unitCp <= 0) {
       ui.notifications?.warn(game.i18n.localize("PF2E_CINEMATIC_MERCHANT.warn.itemWorthless"));
@@ -1581,7 +1582,7 @@ export class MerchantWindow {
     host.hidden = false;
     const cards = offers.slice(0, 6).map(item => {
       const pct = getItemDailyOfferPct(item);
-      const cp = effectiveItemPriceCp(item);
+      const cp = effectiveItemPriceCp(item, this.viewer);
       const orig = Math.round(cp / (1 - pct));
       const img = item.img ?? "icons/svg/item-bag.svg";
       return `
@@ -2472,6 +2473,7 @@ export class MerchantWindow {
     const qty = Number(item.system?.quantity ?? 1);
     openItemDetails(item, {
       canBuy: !!this.viewer && qty > 0,
+      viewer: this.viewer,
       onBuy: (it, n = 1) => this._handleBuy(it.id, n),
     });
   }
@@ -2621,7 +2623,7 @@ export class MerchantWindow {
       if (f.levelMin != null && lvl < f.levelMin) return false;
       if (f.levelMax != null && lvl > f.levelMax) return false;
       if (viewerCp != null) {
-        const price = effectiveItemPriceCp(it);
+        const price = effectiveItemPriceCp(it, this.viewer);
         if (price > viewerCp) return false;
       }
       if (wishKeys && !wishKeys.has(getItemKey(it))) return false;
@@ -2656,8 +2658,8 @@ export class MerchantWindow {
     });
     return filtered.sort((a, b) => {
       switch (f.sort) {
-        case "priceAsc":  return effectiveItemPriceCp(a) - effectiveItemPriceCp(b);
-        case "priceDesc": return effectiveItemPriceCp(b) - effectiveItemPriceCp(a);
+        case "priceAsc":  return effectiveItemPriceCp(a, this.viewer) - effectiveItemPriceCp(b, this.viewer);
+        case "priceDesc": return effectiveItemPriceCp(b, this.viewer) - effectiveItemPriceCp(a, this.viewer);
         case "levelAsc":  return Number(a.system?.level?.value ?? 0) - Number(b.system?.level?.value ?? 0);
         case "levelDesc": return Number(b.system?.level?.value ?? 0) - Number(a.system?.level?.value ?? 0);
         case "nameAsc":   return a.name.localeCompare(b.name);
@@ -2672,7 +2674,7 @@ export class MerchantWindow {
   }
 
   _renderItemRow(item) {
-    const cp = effectiveItemPriceCp(item);
+    const cp = effectiveItemPriceCp(item, this.viewer);
     const overrideCp = getItemPriceOverrideCp(item);
     const isOverride = overrideCp != null;
     const qty = Number(item.system?.quantity ?? 1);
@@ -2781,7 +2783,7 @@ export class MerchantWindow {
     } else {
       buyQty = 1;
     }
-    const unitCp = effectiveItemPriceCp(item);
+    const unitCp = effectiveItemPriceCp(item, this.viewer);
     const totalCp = unitCp * buyQty;
     const buyerCp = priceToCopper({ value: readActorCoins(this.viewer) });
     if (buyerCp < totalCp) {
@@ -2953,7 +2955,7 @@ export class MerchantWindow {
       return;
     }
     const baseCp = priceToCopper(item.system?.price);
-    const rate = getMerchantSellRate(this.actor);
+    const rate = effectiveSellRate(this.actor, this.viewer);
     const sellCp = Math.floor(baseCp * rate);
     if (sellCp <= 0) {
       ui.notifications?.warn(game.i18n.localize("PF2E_CINEMATIC_MERCHANT.warn.itemWorthless"));

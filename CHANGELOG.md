@@ -2,6 +2,13 @@
 
 All notable changes are listed here. The version format follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.10] — Per-character discounts actually work now
+
+Fixes the two bugs from issue #1 ("Per Character Discounts buggy").
+
+- **Discounts/surcharges now affect prices.** Until now the per-character discount was stored but never applied to anything — the price logic accepted a buyer but no caller ever passed one. A favored character now sees, is checked against, and is charged the discounted buy price (and gets a matching better/worse sell price), consistently across the item list, item details, compare view, daily offers, the cart, single-item buy, and the GM-relay path. Values stay clamped to −100 %…+100 %, so a discount can never make an item "unaffordable no matter how many coins you have."
+- **Add / change / remove now persists.** Saving the per-character list used a recursive flag-merge (and, briefly, the deprecated `==` force-replace), so removed characters lingered and edited percentages reverted after Save. The map is now cleared and rewritten (delete-then-set), which is reliable on Foundry v13 and v14.
+
 ## [0.1.9] — Settings dialog scroll fix, take 2
 
 The previous fix didn't take because Foundry V13's DialogV2 footer sits inside `.window-content` and the per-rule flex hierarchy needed `!important` to stick. New approach:

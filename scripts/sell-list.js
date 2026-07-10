@@ -1,6 +1,6 @@
 // Modal listing the player's inventory with Sell buttons per item.
 
-import { MODULE_ID, priceToCopper, formatCopper, getMerchantSellRate, isCoinItem, isRarityRefused } from "./merchant-store.js";
+import { MODULE_ID, priceToCopper, formatCopper, effectiveSellRate, isCoinItem, isRarityRefused } from "./merchant-store.js";
 import { makeDraggable } from "./draggable.js";
 
 const SELLABLE_TYPES = new Set([
@@ -107,7 +107,7 @@ class SellListModal {
     });
     document.addEventListener("keydown", this._onEsc = (e) => { if (e.key === "Escape") this.close(); });
 
-    const rate = getMerchantSellRate(this.merchant);
+    const rate = effectiveSellRate(this.merchant, this.viewer);
     this.refs.rateLabel.textContent = game.i18n.format(
       "PF2E_CINEMATIC_MERCHANT.sell.rateInfo",
       { rate: Math.round(rate * 100) }
@@ -214,7 +214,7 @@ class SellListModal {
 
   _renderRow(item) {
     const baseCp = priceToCopper(item.system?.price);
-    const rate = getMerchantSellRate(this.merchant);
+    const rate = effectiveSellRate(this.merchant, this.viewer);
     const sellCp = Math.floor(baseCp * rate);
     const qty = Number(item.system?.quantity ?? 1);
     const lvl = Number(item.system?.level?.value ?? 0);

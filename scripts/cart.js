@@ -35,18 +35,20 @@ export class Cart {
     return n;
   }
 
-  totalCp(merchantActor) {
+  totalCp(merchantActor, viewer = null) {
     let total = 0;
     for (const [id, qty] of this.items.entries()) {
       const item = merchantActor?.items?.get?.(id);
       if (!item) continue;
-      total += effectiveItemPriceCp(item) * qty;
+      total += effectiveItemPriceCp(item, viewer) * qty;
     }
     return total;
   }
 
   // Returns array of { item, qty, unitCp, lineCp }, dropping items that vanished.
-  resolve(merchantActor) {
+  // `viewer` (optional) applies that character's per-merchant discount so the
+  // cart's prices match what the player is shown and charged.
+  resolve(merchantActor, viewer = null) {
     const out = [];
     for (const [id, qty] of this.items.entries()) {
       const item = merchantActor?.items?.get?.(id);
@@ -54,7 +56,7 @@ export class Cart {
       const stockQty = Math.max(1, Number(item.system?.quantity ?? 1));
       const effQty = Math.min(qty, stockQty);
       if (effQty < 1) continue;
-      const unitCp = effectiveItemPriceCp(item);
+      const unitCp = effectiveItemPriceCp(item, viewer);
       out.push({ item, qty: effQty, stockQty, unitCp, lineCp: unitCp * effQty });
     }
     return out;
@@ -157,7 +159,7 @@ class CartDrawer {
   _render() {
     if (!this.root) return;
     this.cart.reconcile(this.merchant);
-    const lines = this.cart.resolve(this.merchant);
+    const lines = this.cart.resolve(this.merchant, this.viewer);
     const list = this.root.querySelector(".pf2e-cd-mer-cart-list");
     const empty = this.root.querySelector(".pf2e-cd-mer-cart-empty");
     const total = lines.reduce((s, l) => s + l.lineCp, 0);
@@ -279,7 +281,7 @@ class CartDrawer {
 
   async _checkout() {
     if (this._busy) return;
-    const lines = this.cart.resolve(this.merchant);
+    const lines = this.cart.resolve(this.merchant, this.viewer);
     if (lines.length === 0) return;
     this._busy = true;
     const btn = this.root.querySelector("[data-action=cart-checkout]");

@@ -7,7 +7,7 @@ import {
   effectiveItemPriceCp,
   priceToCopper,
   copperToCoins,
-  getMerchantSellRate,
+  effectiveSellRate,
   setMerchantCoins,
   readMerchantCoins,
   recordMerchantTransaction,
@@ -54,7 +54,7 @@ export function registerGMHandlers() {
 
     const stockQty = Math.max(1, Number(item.system?.quantity ?? 1));
     const buyQty = Math.max(1, Math.min(stockQty, Math.floor(qty) || 1));
-    const unitCp = effectiveItemPriceCp(item);
+    const unitCp = effectiveItemPriceCp(item, viewer);
     const totalCp = unitCp * buyQty;
     const buyerCp = priceToCopper({ value: readCoins(viewer) });
     if (buyerCp < totalCp) throw new Error("not_enough_gold");
@@ -94,7 +94,7 @@ export function registerGMHandlers() {
     if (isRarityRefused(merchant, rarity)) throw new Error(`merchant_refuses:${rarity}`);
 
     const baseCp = priceToCopper(item.system?.price);
-    const rate = getMerchantSellRate(merchant);
+    const rate = effectiveSellRate(merchant, viewer);
     const unitCp = Math.floor(baseCp * rate);
     if (unitCp <= 0) throw new Error("worthless");
 
@@ -135,7 +135,7 @@ export function registerGMHandlers() {
       if (!item) continue;
       const stockQty = Math.max(1, Number(item.system?.quantity ?? 1));
       const buyQty = Math.max(1, Math.min(stockQty, Math.floor(line.qty) || 1));
-      const unitCp = effectiveItemPriceCp(item);
+      const unitCp = effectiveItemPriceCp(item, viewer);
       const lineCp = unitCp * buyQty;
       totalCp += lineCp;
       summary.push({ name: item.name, qty: buyQty, cp: lineCp });

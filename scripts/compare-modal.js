@@ -56,9 +56,9 @@ function rangeString(item) {
 }
 
 // Rows displayed across all items, in order. Each: { key, label, get(item) -> string|null }
-function buildRows(items) {
+function buildRows(items, viewer = null) {
   return [
-    { key: "price",  label: "PF2E_CINEMATIC_MERCHANT.compare.price",  get: (it) => formatCopper(effectiveItemPriceCp(it)) },
+    { key: "price",  label: "PF2E_CINEMATIC_MERCHANT.compare.price",  get: (it) => formatCopper(effectiveItemPriceCp(it, viewer)) },
     { key: "level",  label: "PF2E_CINEMATIC_MERCHANT.compare.level",  get: (it) => String(Number(it.system?.level?.value ?? 0)) },
     { key: "rarity", label: "PF2E_CINEMATIC_MERCHANT.compare.rarity", get: (it) => localizeRarity(it.system?.traits?.rarity ?? "common") },
     { key: "bulk",   label: "PF2E_CINEMATIC_MERCHANT.detail.bulk",    get: (it) => {
@@ -113,6 +113,7 @@ class CompareModal {
     this.items = items.slice(0, 3);
     this.onRemove = opts.onRemove ?? null;
     this.onClear = opts.onClear ?? null;
+    this.viewer = opts.viewer ?? null; // for per-character discount pricing
     this.root = null;
     this._onEsc = null;
   }
@@ -160,7 +161,7 @@ class CompareModal {
 
   _html() {
     const items = this.items;
-    const rows = buildRows(items);
+    const rows = buildRows(items, this.viewer);
     const headers = items.map(it => {
       const rarity = it.system?.traits?.rarity ?? "common";
       return `
@@ -174,7 +175,7 @@ class CompareModal {
       `;
     }).join("");
 
-    const bestPriceCp = Math.min(...items.map(it => effectiveItemPriceCp(it)));
+    const bestPriceCp = Math.min(...items.map(it => effectiveItemPriceCp(it, this.viewer)));
     const bestLevel = Math.max(...items.map(it => Number(it.system?.level?.value ?? 0)));
 
     const bodyRows = rows.map(r => {
@@ -183,7 +184,7 @@ class CompareModal {
         try { v = r.get(it); } catch { v = null; }
         const display = v == null ? "—" : v;
         let cls = "pf2e-cd-mer-compare-td";
-        if (r.key === "price" && v != null && effectiveItemPriceCp(it) === bestPriceCp && items.length > 1) cls += " is-best";
+        if (r.key === "price" && v != null && effectiveItemPriceCp(it, this.viewer) === bestPriceCp && items.length > 1) cls += " is-best";
         if (r.key === "level" && Number(it.system?.level?.value ?? 0) === bestLevel && items.length > 1) cls += " is-highest";
         return `<td class="${cls}">${escapeHTML(display)}</td>`;
       }).join("");
