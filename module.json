@@ -12,8 +12,8 @@
     { "name": "gooze" }
   ],
   "url": "https://github.com/Iceman1991/Foundry-PF2-Merchant",
-  "manifest": "https://github.com/Iceman1991/Foundry-PF2-Merchant/releases/latest/download/module.json",
-  "download": "https://github.com/Iceman1991/Foundry-PF2-Merchant/releases/latest/download/pf2e-cinematic-merchant.zip",
+  "manifest": "https://github.com/CaptainKerns/Foundry-PF2-Merchant/releases/latest/download/module.json",
+  "download": "https://github.com/CaptainKerns/Foundry-PF2-Merchant/releases/latest/download/pf2e-cinematic-merchant.zip",
   "readme": "https://github.com/Iceman1991/Foundry-PF2-Merchant/blob/master/README.md",
   "changelog": "https://github.com/Iceman1991/Foundry-PF2-Merchant/blob/master/CHANGELOG.md",
   "bugs": "https://github.com/Iceman1991/Foundry-PF2-Merchant/issues",
@@ -31,7 +31,7 @@
   ],
   "relationships": {
     "systems": [
-      { "id": "pf2e", "type": "requires", "compatibility": { "minimum": "6.0.0" } }
+      { "id": "pf2e", "type": "system", "compatibility": { "minimum": "6.0.0" } }
     ]
   },
   "flags": {
