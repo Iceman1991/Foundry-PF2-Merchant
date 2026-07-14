@@ -2,10 +2,10 @@
   "id": "pf2e-cinematic-merchant",
   "title": "PF2e Merchant",
   "description": "Click-a-tile merchant shops for Pathfinder 2e. Link a Loot actor to any scene tile, fill it from the compendium browser or weighted random stock, add per-character discounts, daily offers, services, a transaction history and alpha-aware tile click areas — all in a single drag/resize/popout-capable parchment window.",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "compatibility": {
     "minimum": "13",
-    "verified": "13",
+    "verified": "14",
     "maximum": "14"
   },
   "authors": [
@@ -31,7 +31,7 @@
   ],
   "relationships": {
     "systems": [
-      { "id": "pf2e", "type": "requires", "compatibility": { "minimum": "6.0.0" } }
+      { "id": "pf2e", "type": "system", "compatibility": { "minimum": "6.0.0" } }
     ]
   },
   "flags": {

@@ -2,6 +2,13 @@
 
 All notable changes are listed here. The version format follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.11] — Manifest install/update fix + Foundry v14
+
+Fixes issue #2 ("Module JSON error").
+
+- **Module installs and updates again.** The `pf2e` entry in `relationships.systems` declared `"type": "requires"`, but Foundry only accepts a package *type* there — `"world"`, `"system"` or `"module"`. The invalid value failed manifest validation and blocked installation and updates. Corrected to `"type": "system"`.
+- **Verified for Foundry VTT v14.** Bumped `compatibility.verified` from `13` to `14`, so v14 no longer flags the module as untested. (`minimum` stays `13`, `maximum` stays `14`.)
+
 ## [0.1.10] — Per-character discounts actually work now
 
 Fixes the two bugs from issue #1 ("Per Character Discounts buggy").
