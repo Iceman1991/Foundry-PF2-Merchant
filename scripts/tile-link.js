@@ -269,6 +269,9 @@ function attachStageHandler() {
         const actorId = getTileMerchantActorId(tile.document);
         if (!actorId) continue;
         const doc = tile.document;
+        // Hidden tiles are invisible to players — they must not be click
+        // targets, or players can sweep the map to discover unrevealed shops.
+        if (doc.hidden && !game.user.isGM) continue;
         const inX = point.x >= doc.x && point.x <= doc.x + doc.width;
         const inY = point.y >= doc.y && point.y <= doc.y + doc.height;
         if (!inX || !inY) continue;
@@ -304,6 +307,8 @@ function onCanvasDomClick(e) {
       const actorId = getTileMerchantActorId(tile.document);
       if (!actorId) continue;
       const doc = tile.document;
+      // Hidden tiles are invisible to players — never clickable for them.
+      if (doc.hidden && !game.user.isGM) continue;
       // Use the tile's full bounds rect — handles rotated/anchored tiles correctly.
       const bounds = tile.bounds ?? null;
       let inX, inY;
